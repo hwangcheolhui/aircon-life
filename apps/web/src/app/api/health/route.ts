@@ -36,7 +36,22 @@ function safeMessage(e: unknown): string {
   return scrub(parts.join(' / '));
 }
 
+/** 응답이 오지 않는 단계가 있어도 점검 결과는 돌려준다(Vercel 함수가 끝없이 기다리지 않게) */
+class StepTimeout extends Error {
+  code = 'HEALTH_TIMEOUT';
+}
+function withTimeout<T>(p: Promise<T>, ms: number, step: string): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    t = setTimeout(() => reject(new StepTimeout(`${step}: ${ms / 1000}초 안에 응답이 없습니다(DB 주소·포트·Pooler 상태 확인)`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(t));
+}
+
+export const maxDuration = 30;
+
 export async function GET() {
+  const started = Date.now();
   let db: 'ok' | 'missing' | 'error' = 'missing';
   let dbCode: string | null = null;
   let dbMessage: string | null = null;
@@ -44,16 +59,17 @@ export async function GET() {
   let samples: string[] = [];
   if (isDbConfigured()) {
     try {
-      const rows = await getDb()
-        .select({ name: customer.name })
-        .from(customer)
-        .where(isNull(customer.withdrawnAt))
-        .orderBy(sql`${customer.id}`)
-        .limit(20);
+      const rows = await withTimeout(
+        getDb().select({ name: customer.name }).from(customer).where(isNull(customer.withdrawnAt)).orderBy(sql`${customer.id}`).limit(20),
+        12_000,
+        '첫 조회',
+      );
       db = 'ok';
       samples = rows.map((r) => r.name);
       // 화면들은 쿼리를 여러 개 동시에 보낸다: 같은 방식으로 10개를 한꺼번에 보내 본다
-      const results = await Promise.allSettled(Array.from({ length: 10 }, () => getDb().execute(sql`select pg_sleep(0.05)`)));
+      const results = await Promise.allSettled(
+        Array.from({ length: 10 }, () => withTimeout(getDb().execute(sql`select pg_sleep(0.05)`), 8_000, '동시 조회')),
+      );
       const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
       concurrent = failed.length ? `fail ${failed.length}/10: ${errorCode(failed[0]!.reason) ?? ''} ${safeMessage(failed[0]!.reason)}` : 'ok 10/10';
     } catch (e) {
@@ -77,6 +93,7 @@ export async function GET() {
     piiHashPepper: process.env.PII_HASH_PEPPER ? 'set' : 'missing',
     authDriver: process.env.AUTH_DRIVER ?? 'mock',
     checkedAt: new Date().toISOString(),
+    elapsedMs: Date.now() - started,
     /** 이 서버 인스턴스에서 최근 난 화면 오류(Digest 로 화면의 오류와 맞춰 볼 수 있음) */
     recentErrors: recentErrors(),
   };
