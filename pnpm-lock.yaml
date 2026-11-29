@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  postgres@3.4.7:
+    hash: 3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109
+    path: patches/postgres@3.4.7.patch
+
 importers:
 
   .:
@@ -13,7 +18,7 @@ importers:
         version: 1.63.0
       postgres:
         specifier: 3.4.7
-        version: 3.4.7
+        version: 3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109)
       prettier:
         specifier: 3.6.2
         version: 3.6.2
@@ -43,7 +48,7 @@ importers:
         version: link:../../packages/ui
       drizzle-orm:
         specifier: 0.44.7
-        version: 0.44.7(postgres@3.4.7)
+        version: 0.44.7(postgres@3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109))
       lucide-react:
         specifier: 0.553.0
         version: 0.553.0(react@19.1.10)
@@ -123,10 +128,10 @@ importers:
         version: link:../domain
       drizzle-orm:
         specifier: 0.44.7
-        version: 0.44.7(postgres@3.4.7)
+        version: 0.44.7(postgres@3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109))
       postgres:
         specifier: 3.4.7
-        version: 3.4.7
+        version: 3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109)
     devDependencies:
       '@aircon/config':
         specifier: workspace:*
@@ -2932,9 +2937,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.7(postgres@3.4.7):
+  drizzle-orm@0.44.7(postgres@3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109)):
     optionalDependencies:
-      postgres: 3.4.7
+      postgres: 3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109)
 
   es-module-lexer@1.7.0: {}
 
@@ -3327,7 +3332,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.4
 
-  postgres@3.4.7: {}
+  postgres@3.4.7(patch_hash=3a85cdf5f1bd6dad7506973bb3bf3f0787a9982ef3babee70b36fca445ad6109): {}
 
   prelude-ls@1.2.1: {}
 
