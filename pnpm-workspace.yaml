@@ -1,8 +1,12 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - apps/*
+  - packages/*
+
 onlyBuiltDependencies:
-  - "@swc/core"
+  - '@swc/core'
   - esbuild
   - sharp
   - unrs-resolver
+
+patchedDependencies:
+  postgres@3.4.7: patches/postgres@3.4.7.patch
